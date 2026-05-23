@@ -1,6 +1,7 @@
 package kr.co.voxeliver.server;
 
 import com.badlogic.gdx.math.Vector3;
+import kr.co.voxelite.world.BlockManager;
 
 public class ServerConfig {
     public int port = 25565;
@@ -18,6 +19,7 @@ public class ServerConfig {
     public long keepAliveTimeoutMillis = 15_000L;
     public float maxMoveDistancePerRequest = 2.5f;
     public float interactionRange = 6f;
+    public BlockManager.IBlockPropertiesProvider blockPropertiesProvider = null;
 
     public static Builder builder() {
         return new Builder();
@@ -98,6 +100,11 @@ public class ServerConfig {
 
         public Builder interactionRange(float interactionRange) {
             config.interactionRange = interactionRange;
+            return this;
+        }
+
+        public Builder blockPropertiesProvider(BlockManager.IBlockPropertiesProvider provider) {
+            config.blockPropertiesProvider = provider;
             return this;
         }
 

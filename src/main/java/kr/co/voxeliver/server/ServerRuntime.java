@@ -45,6 +45,7 @@ public class ServerRuntime {
                 config.keepLoadedChunkRadius,
                 config.maxLoadedChunks
             ))
+            .blockPropertiesProvider(config.blockPropertiesProvider)
             .initialChunkRadius(config.initialChunkRadius)
             .chunkPreloadRadius(config.chunkPreloadRadius)
             .worldSavePath(config.worldPath)
@@ -191,7 +192,7 @@ public class ServerRuntime {
             worldCoordinator.sendAuthoritativeBlockState(player, blockPosition);
             return false;
         }
-        if (engine.getWorld().hasBlock(blockPosition) || wouldCollideWithPlayer(player, blockPosition)) {
+        if (engine.getWorld().hasBlock(blockPosition) || wouldCollideWithPlayer(player, blockPosition, packet.getBlockType())) {
             worldCoordinator.sendAuthoritativeBlockState(player, blockPosition);
             return false;
         }
@@ -236,8 +237,9 @@ public class ServerRuntime {
             && player.getPlayer().getEyePosition().dst(blockPosition) <= config.interactionRange;
     }
 
-    private boolean wouldCollideWithPlayer(ServerPlayer player, Vector3 blockPosition) {
-        return player.getPlayer().collidesWithBlock(blockPosition);
+    private boolean wouldCollideWithPlayer(ServerPlayer player, Vector3 blockPosition, int blockType) {
+        return engine.getWorld().getBlockManager().isSolid(blockType)
+            && player.getPlayer().collidesWithBlock(blockPosition);
     }
 
     private boolean isFinite(Vector3 position) {

@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ServerRuntimeTest {
+    private static final int WATER_BLOCK_TYPE = 6;
 
     @TempDir
     Path tempDir;
@@ -106,6 +107,7 @@ class ServerRuntimeTest {
             .visibleChunkRadius(1)
             .keepLoadedChunkRadius(2)
             .maxLoadedChunks(32)
+            .blockPropertiesProvider(blockType -> blockType >= 0 && blockType != WATER_BLOCK_TYPE)
             .build();
 
         ServerRuntime runtime = new ServerRuntime(config);
@@ -174,6 +176,40 @@ class ServerRuntimeTest {
     private void drainOutbound(EmbeddedChannel channel) {
         while (channel.readOutbound() != null) {
             // discard bootstrap packets
+        }
+    }
+
+    @Test
+    void allowsPlacingNonSolidWaterInsidePlayer() {
+        ServerConfig config = ServerConfig.builder()
+            .worldPath(tempDir.resolve("water-world").toString())
+            .initialChunkRadius(1)
+            .chunkPreloadRadius(1)
+            .visibleChunkRadius(1)
+            .keepLoadedChunkRadius(2)
+            .maxLoadedChunks(32)
+            .blockPropertiesProvider(blockType -> blockType >= 0 && blockType != WATER_BLOCK_TYPE)
+            .build();
+
+        ServerRuntime runtime = new ServerRuntime(config);
+        EmbeddedChannel channel = new EmbeddedChannel();
+
+        runtime.start();
+        try {
+            PlayerSession session = new PlayerSession(channel);
+            ServerPlayer player = runtime.login(session, "alice");
+            runtime.initializePlayerSession(player);
+            drainOutbound(channel);
+
+            Vector3 insidePlayer = new Vector3(player.getPlayer().getPosition());
+            assertTrue(runtime.handlePlaceBlock(session, new PlaceBlockRequestPacket(insidePlayer, WATER_BLOCK_TYPE)));
+
+            BlockUpdatePacket update = assertInstanceOf(BlockUpdatePacket.class, channel.readOutbound());
+            assertEquals(WATER_BLOCK_TYPE, update.getBlockType());
+            assertEquals(insidePlayer, update.getPosition());
+        } finally {
+            runtime.stop();
+            channel.finishAndReleaseAll();
         }
     }
 }
