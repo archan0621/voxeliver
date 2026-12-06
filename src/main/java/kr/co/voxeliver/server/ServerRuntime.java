@@ -36,7 +36,7 @@ public class ServerRuntime {
             return;
         }
 
-        engine = VoxeliteEngine.builder()
+        engine = VoxeliteEngine.builder(config.createPlayer(config.spawnPosition))
             .playerStart(config.spawnPosition.x, config.spawnPosition.y, config.spawnPosition.z)
             .defaultGroundBlockType(config.defaultGroundBlockType)
             .chunkGenerator(new FlatWorldGenerator(config.flatWorldFloorY, config.flatWorldSurfaceY))
@@ -83,7 +83,7 @@ public class ServerRuntime {
     public ServerPlayer login(PlayerSession session, String username) {
         ensureRunning();
         String sanitizedUsername = sanitizeUsername(username);
-        return playerRegistry.login(session, sanitizedUsername, spawnPosition, engine.getWorld());
+        return playerRegistry.login(session, sanitizedUsername, () -> config.createPlayer(spawnPosition), engine.getWorld());
     }
 
     public void disconnect(PlayerSession session) {

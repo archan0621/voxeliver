@@ -22,10 +22,14 @@ public class ServerPlayer {
     private volatile int lastProcessedMoveSequence;
 
     public ServerPlayer(PlayerSession session, String username, Vector3 spawnPosition, World world) {
+        this(session, username, world, new Player(spawnPosition));
+    }
+
+    public ServerPlayer(PlayerSession session, String username, World world, Player player) {
         this.playerId = session.getPlayerId();
         this.username = username;
         this.session = session;
-        this.player = new Player(new Vector3(spawnPosition));
+        this.player = player;
         this.physics = new PhysicsSystem(world);
         touch();
     }

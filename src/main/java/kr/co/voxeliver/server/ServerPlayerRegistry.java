@@ -1,11 +1,12 @@
 package kr.co.voxeliver.server;
 
-import com.badlogic.gdx.math.Vector3;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
+import kr.co.voxelite.entity.Player;
 import kr.co.voxelite.world.World;
 import kr.co.voxeliver.network.session.PlayerSession;
 import kr.co.voxeliver.server.player.ServerPlayer;
@@ -13,16 +14,11 @@ import kr.co.voxeliver.server.player.ServerPlayer;
 class ServerPlayerRegistry {
     private final Map<Integer, ServerPlayer> playersById = new ConcurrentHashMap<>();
 
-    public ServerPlayer login(PlayerSession session, String username, Vector3 spawnPosition, World world) {
-        ServerPlayer existing = playersById.get(session.getPlayerId());
-        if (existing != null) {
-            existing.touch();
-            return existing;
-        }
-
-        ServerPlayer created = new ServerPlayer(session, username, spawnPosition, world);
-        playersById.put(created.getPlayerId(), created);
-        return created;
+    public ServerPlayer login(PlayerSession session, String username, Supplier<Player> createPlayer, World world) {
+        ServerPlayer player = playersById.computeIfAbsent(session.getPlayerId(),
+            id -> new ServerPlayer(session, username, world, createPlayer.get()));
+        player.touch();
+        return player;
     }
 
     public ServerPlayer disconnect(PlayerSession session) {
