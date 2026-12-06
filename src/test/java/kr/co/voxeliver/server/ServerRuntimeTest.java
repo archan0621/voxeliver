@@ -201,7 +201,9 @@ class ServerRuntimeTest {
             runtime.initializePlayerSession(player);
             drainOutbound(channel);
 
-            Vector3 insidePlayer = new Vector3(player.getPlayer().getPosition());
+            Vector3 insidePlayer = new Vector3(0, 1, 0);
+            assertFalse(runtime.getEngine().getWorld().hasBlock(insidePlayer));
+            assertTrue(player.getPlayer().collidesWithBlock(insidePlayer));
             assertTrue(runtime.handlePlaceBlock(session, new PlaceBlockRequestPacket(insidePlayer, WATER_BLOCK_TYPE)));
 
             BlockUpdatePacket update = assertInstanceOf(BlockUpdatePacket.class, channel.readOutbound());
