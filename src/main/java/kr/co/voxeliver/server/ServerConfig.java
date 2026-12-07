@@ -3,7 +3,8 @@ package kr.co.voxeliver.server;
 import com.badlogic.gdx.math.Vector3;
 import java.util.Objects;
 import java.util.function.Function;
-import kr.co.voxelite.entity.Player;
+import kr.co.voxelite.entity.DefaultPlayerBody;
+import kr.co.voxelite.entity.PlayerView;
 import kr.co.voxelite.world.BlockManager;
 
 public class ServerConfig {
@@ -23,9 +24,9 @@ public class ServerConfig {
     public float maxMoveDistancePerRequest = 2.5f;
     public float interactionRange = 6f;
     public BlockManager.IBlockPropertiesProvider blockPropertiesProvider = null;
-    private Function<Vector3, Player> playerFactory = Player::new;
+    private Function<Vector3, ? extends PlayerView> playerFactory = DefaultPlayerBody::new;
 
-    public Player createPlayer(Vector3 spawnPosition) {
+    public PlayerView createPlayer(Vector3 spawnPosition) {
         return Objects.requireNonNull(playerFactory.apply(new Vector3(spawnPosition)), "playerFactory returned null");
     }
 
@@ -116,7 +117,7 @@ public class ServerConfig {
             return this;
         }
 
-        public Builder playerFactory(Function<Vector3, Player> playerFactory) {
+        public Builder playerFactory(Function<Vector3, ? extends PlayerView> playerFactory) {
             config.playerFactory = Objects.requireNonNull(playerFactory, "playerFactory");
             return this;
         }

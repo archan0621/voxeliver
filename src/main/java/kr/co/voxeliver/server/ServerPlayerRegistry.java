@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
-import kr.co.voxelite.entity.Player;
+import kr.co.voxelite.entity.PlayerView;
 import kr.co.voxelite.world.World;
 import kr.co.voxeliver.network.session.PlayerSession;
 import kr.co.voxeliver.server.player.ServerPlayer;
@@ -14,7 +14,7 @@ import kr.co.voxeliver.server.player.ServerPlayer;
 class ServerPlayerRegistry {
     private final Map<Integer, ServerPlayer> playersById = new ConcurrentHashMap<>();
 
-    public ServerPlayer login(PlayerSession session, String username, Supplier<Player> createPlayer, World world) {
+    public ServerPlayer login(PlayerSession session, String username, Supplier<? extends PlayerView> createPlayer, World world) {
         ServerPlayer player = playersById.computeIfAbsent(session.getPlayerId(),
             id -> new ServerPlayer(session, username, world, createPlayer.get()));
         player.touch();

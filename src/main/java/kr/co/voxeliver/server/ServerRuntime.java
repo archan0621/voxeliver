@@ -234,7 +234,7 @@ public class ServerRuntime {
     private boolean canInteractWithBlock(ServerPlayer player, Vector3 blockPosition) {
         return blockPosition != null
             && isFinite(blockPosition)
-            && player.getPlayer().getEyePosition().dst(blockPosition) <= config.interactionRange;
+            && player.getEyePosition().dst(blockPosition) <= config.interactionRange;
     }
 
     private boolean wouldCollideWithPlayer(ServerPlayer player, Vector3 blockPosition, int blockType) {

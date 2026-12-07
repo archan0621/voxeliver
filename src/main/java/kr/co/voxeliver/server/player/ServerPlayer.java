@@ -4,7 +4,9 @@ import com.badlogic.gdx.math.Vector3;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import kr.co.voxelite.entity.Player;
+import kr.co.voxelite.entity.DefaultPlayerBody;
+import kr.co.voxelite.entity.PlayerView;
+import kr.co.voxelite.physics.PhysicsBody;
 import kr.co.voxelite.physics.PhysicsSystem;
 import kr.co.voxelite.world.ChunkCoord;
 import kr.co.voxelite.world.World;
@@ -14,7 +16,7 @@ public class ServerPlayer {
     private final int playerId;
     private final String username;
     private final PlayerSession session;
-    private final Player player;
+    private final PlayerView player;
     private final PhysicsSystem physics;
     private final Set<ChunkCoord> loadedChunks = ConcurrentHashMap.newKeySet();
 
@@ -22,10 +24,10 @@ public class ServerPlayer {
     private volatile int lastProcessedMoveSequence;
 
     public ServerPlayer(PlayerSession session, String username, Vector3 spawnPosition, World world) {
-        this(session, username, world, new Player(spawnPosition));
+        this(session, username, world, new DefaultPlayerBody(spawnPosition));
     }
 
-    public ServerPlayer(PlayerSession session, String username, World world, Player player) {
+    public ServerPlayer(PlayerSession session, String username, World world, PlayerView player) {
         this.playerId = session.getPlayerId();
         this.username = username;
         this.session = session;
@@ -35,7 +37,7 @@ public class ServerPlayer {
     }
 
     public void tick(float delta) {
-        physics.update(player, delta);
+        physics.update(getPlayer(), delta);
     }
 
     public void touch() {
@@ -54,8 +56,12 @@ public class ServerPlayer {
         return session;
     }
 
-    public Player getPlayer() {
-        return player;
+    public PhysicsBody getPlayer() {
+        return player.getBody();
+    }
+
+    public Vector3 getEyePosition() {
+        return player.getEyePosition();
     }
 
     public PhysicsSystem getPhysics() {
