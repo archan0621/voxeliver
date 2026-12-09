@@ -1,13 +1,16 @@
 plugins {
-    id 'java'
+    id 'java-library'
+    id 'maven-publish'
 }
 
 group = 'kr.co.archan.lab'
-version = '1.0-SNAPSHOT'
+version = providers.gradleProperty('voxeliteVersion').getOrElse('1.0-SNAPSHOT')
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
+    withSourcesJar()
+    withJavadocJar()
 }
 
 repositories {
@@ -15,10 +18,10 @@ repositories {
 }
 
 dependencies {
-    implementation 'kr.co.archan:voxelite:1.0-SNAPSHOT'
+    api "kr.co.archan:voxelite:${project.version}"
 
     //netty
-    implementation 'io.netty:netty-all:4.2.10.Final'
+    api 'io.netty:netty-all:4.2.10.Final'
 
 
     testImplementation platform('org.junit:junit-bom:5.10.0')
@@ -28,4 +31,40 @@ dependencies {
 
 test {
     useJUnitPlatform()
+}
+
+tasks.withType(Jar).configureEach {
+    from('LICENSE') {
+        into 'META-INF'
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            pom {
+                name = 'Voxeliver'
+                description = 'A Java and Netty dedicated voxel game server built on Voxelite.'
+                url = 'https://github.com/archan0621/voxeliver'
+                licenses {
+                    license {
+                        name = 'Apache License, Version 2.0'
+                        url = 'https://www.apache.org/licenses/LICENSE-2.0'
+                    }
+                }
+                scm {
+                    url = 'https://github.com/archan0621/voxeliver'
+                    connection = 'scm:git:https://github.com/archan0621/voxeliver.git'
+                }
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = 'staging'
+            url = uri(providers.gradleProperty('publicationRepository').getOrElse(
+                layout.buildDirectory.dir('maven-staging').get().asFile.path))
+        }
+    }
 }
