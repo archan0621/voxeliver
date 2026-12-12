@@ -6,7 +6,7 @@ Voxeliver is the dedicated multiplayer server for the Voxelite ecosystem. It run
 
 ## Build and test
 
-Check out a compatible [Voxelite](https://github.com/archan0621/voxelite) revision in `../voxelite`. Use JDK 21 and Gradle 8.10.
+Check out a compatible [Voxelite](https://github.com/archan0621/voxelite) revision in `../voxelite`. Use JDK 21 and the checked-in Gradle Wrapper.
 
 ```bash
 ./gradlew test
@@ -21,6 +21,10 @@ Follow [OpenCraft's setup](https://github.com/archan0621/Opencraft#build-from-so
 To integrate your own game, start at [ServerConfig](src/main/java/kr/co/voxeliver/server/ServerConfig.java) for world path, tick rate, chunk range, player factory and block properties. [GameServer](src/main/java/kr/co/voxeliver/network/GameServer.java) starts the Netty transport.
 
 [Multiplayer server guide](https://github.com/archan0621/voxelite/blob/main/docs/guides/multiplayer-voxel-server.md)
+
+## Maven package
+
+`io.github.archan0621:voxeliver:0.1.0` is the first release candidate and is pending Maven Central publication. The package targets Java 17 and brings in Voxelite transitively. See the [release guide](https://github.com/archan0621/voxelite/blob/main/docs/release-and-discovery.md) to build and consume a locally staged copy.
 
 ## License
 

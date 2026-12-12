@@ -24,10 +24,10 @@ public class GameServer {
     }
 
     public void start() {
-        try (
-                EventLoopGroup boss = new MultiThreadIoEventLoopGroup(1, NioIoHandler.newFactory());
-                EventLoopGroup worker = new MultiThreadIoEventLoopGroup(0, NioIoHandler.newFactory())
-        ) {
+        EventLoopGroup boss = new MultiThreadIoEventLoopGroup(1, NioIoHandler.newFactory());
+        EventLoopGroup worker = null;
+        try {
+            worker = new MultiThreadIoEventLoopGroup(0, NioIoHandler.newFactory());
             runtime.start();
 
             ServerBootstrap bootstrap = new ServerBootstrap();
@@ -49,7 +49,15 @@ public class GameServer {
         } catch (Exception e) {
             System.out.println(e.getMessage());
         } finally {
-            runtime.stop();
+            var bossShutdown = boss.shutdownGracefully();
+            try {
+                if (worker != null) {
+                    worker.shutdownGracefully().syncUninterruptibly();
+                }
+            } finally {
+                bossShutdown.awaitUninterruptibly();
+                runtime.stop();
+            }
         }
 
         System.out.println("[Server] Shutting down");
