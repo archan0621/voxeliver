@@ -1,5 +1,7 @@
 # Voxeliver | Java and Netty voxel game server
 
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+
 Voxeliver is the dedicated multiplayer server for the Voxelite ecosystem. It runs a headless world, maintains player sessions, streams chunks and synchronizes block edits using the Voxeliver protocol. OpenCraft provides a desktop client and a server entry point with game-specific block properties and players.
 
 ## Build and test
@@ -22,4 +24,6 @@ To integrate your own game, start at [ServerConfig](src/main/java/kr/co/voxelive
 
 ## License
 
-Voxeliver includes the [Apache License, Version 2.0](LICENSE).
+Voxeliver's project-authored source code is licensed under the [Apache License, Version 2.0 (Apache-2.0)](LICENSE).
+
+See [NOTICE](NOTICE) for project attribution and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party terms.

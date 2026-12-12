@@ -34,7 +34,7 @@ test {
 }
 
 tasks.withType(Jar).configureEach {
-    from('LICENSE') {
+    from(['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md']) {
         into 'META-INF'
     }
 }
